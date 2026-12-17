@@ -1,22 +1,55 @@
-## Version 3.8.2.5 FINAL-RELEASE NOTE
-- **FIX: RCON could bind to an unusable local IP (Tailscale / link-local), breaking RCON features**
-  - **Problem reported by users:**
-    - After installing a VPN such as Tailscale, RCON features (player list, scheduled restart warnings, save world, etc.) could stop working
-    - The "Local IP used for RCON" dropdown listed every IPv4 address of every network adapter, including auto-configured link-local addresses (169.254.x.x) from a half-connected Tailscale adapter
-    - When no IP was explicitly chosen, the application auto-selected the first non-loopback address, which could be the Tailscale 169.254 address - an IP that can never be used to reach the server
-  - **Root cause identified:**
-    - The local IP list was built from all "Up" interfaces without filtering out non-routable addresses
-    - The default selection only skipped loopback (127.x), not link-local (169.254.x)
-  - **Fix applied:**
-    - The local IP list now excludes loopback (127.x) and link-local / APIPA (169.254.x) addresses
-    - The default IP selection also skips 169.254.x addresses
-    - Normal LAN/public IPs (and intentional VPN addresses like Tailscale 100.x) remain available
-  - **Result:**
-    - RCON no longer auto-binds to an unreachable virtual adapter address
-    - More reliable RCON behavior on machines with VPNs or multiple network adapters
-  - **Note:** This is unrelated to the window-duplication fixes (3.8.2.3 / 3.8.2.4). DNS resolution timeouts caused by a VPN's DNS interception are handled separately by the built-in cached-IP DNS fallback.
+## Version 3.8.2.6 FINAL-RELEASE NOTE
+- **New Maps**
+  - Added built-in support for Genesis Part 1 (`Genesis_WP`) and Dragontopia (`Dragontopia_WP`).
+  - Existing manually added maps and save files are preserved. Alternate save directories are left unchanged by the new map initialization.
+  - Refreshing a map folder now keeps its configured .ark file when available instead of selecting the first file automatically.
+- **Built-in RCON Console**
+  - Added an RCON tab with connection controls, command output, session history, and shortcuts for ListPlayers, SaveWorld, ServerChat and DoExit.
+  - Enter commands directly; Up and Down browse this session's history. Shortcuts fill the command field before sending.
+  - Choose whether to keep the connection open while switching tabs. Closing a server profile releases its console session.
+  - DoExit requires confirmation. Commands are not automatically replayed after an ambiguous timeout or disconnect.
+  - Connections and commands are serialized, waits are bounded, and late failures are observed during cleanup.
+  - Console labels and messages are available in English and French. CoreRCON remains at version 5.4.2.
+- **Reliable Update Verification**
+  - Checks now distinguish an up-to-date installation, an available update, unavailable information, and another operation already in progress.
+  - API errors no longer produce misleading messages claiming that a server or cache is up to date.
+  - Server and SteamCMD cache checks validate the complete Steam response and public manifest before comparison, with bounded retries and improved HTTP/timeout diagnostics.
+  - Missing or invalid manifest IDs no longer end retries prematurely.
+  - Concurrent checks for the same server/cache are coordinated, including automatic Premium checks and checks from different windows.
+- **Interface and Premium Cache Fixes**
+  - Replaced the misleading log-read error with an update-verification message.
+  - Check/update controls and progress indicators recover after errors; Apply Cache is enabled only for an installed cache confirmed as current.
+  - A cleared SteamCMD cache requires a fresh download even when its retained Steam manifest matches the latest version.
+  - Premium permissions and the separate Private CDN and SteamCMD workflows are preserved.
+  - Existing server startup settings, manual SteamCMD updates and configured automatic-update policies remain in effect. Unavailable metadata does not by itself request a shutdown or mark a server as current.
+- **Private CDN Reliability**
+  - Failed or invalid version checks in the Private CDN window now show verification unavailable instead of claiming the cache is up to date.
+  - Downloaded files are checked against the size and SHA1 already provided by the CDN manifest. Failed, missing or incomplete files prevent the new local cache version from being committed.
+  - Automatic CDN preparation failures now propagate to the caller, aborting the operation before server shutdown or cache copying.
+  - Premium permissions, authentication, CDN URLs, download retries and manual/automatic update settings are retained.
+- **CPU Priority and ZIP Backup Safety**
+  - Restored CPU priority by its saved identifier, with compatibility for older display labels. Above Normal, Below Normal and Real Time selections now survive profile reloads without changing existing profile files.
+  - World, player-profile and configuration ZIP backups are first written to a unique temporary file, then reopened and verified by entry count, size and SHA256 before being made available.
+  - Empty or missing selected world saves, unreadable files and detected source changes fail the world backup instead of reporting success. Existing save-file filters and directory layout are retained.
+  - Failed backups do not trigger removal of older archives. Destination collisions never overwrite an existing backup; only temporary files created by the failed operation are cleaned up.
+  - Player-profile retries use a fresh archive each time. Backup locks are released even if refreshing the interface fails; invalid retention values leave existing backups intact.
+- **Server Shutdown and Restart Warnings**
+  - Increased the normal server-exit grace period from 60 seconds to 10 minutes for large worlds. The existing forced-stop fallback remains active for missing RCON, failed DoExit commands and an exceeded grace period; saved user settings are unchanged.
+  - Stop operations now await forced termination and confirm process exit. Failed termination retains the live PID/status instead of reporting a stopped server.
+  - Automatic updates and both cache-application windows abort on shutdown timeout and check the target process again before copying files or restarting.
+  - Scheduled countdowns retain their final announced minute. Manual stop/restart countdowns continue for the configured duration when RCON warnings fail.
+  - RCON warnings report sent, skipped or failed results; failed sends release their duplicate reservation. Custom messages, ServerChat and Advanced Messages remain supported.
+  - Asynchronous dispatcher callbacks are awaited through completion. Blocking process termination runs off the interface thread; duplicate stops are rejected and recovery controls/protections are released after failures.
+  - Existing Premium permissions, server exclusions, schedules, restart offsets and sequential/parallel modes are preserved. No new scheduling mode or custom-command scheduler is introduced.
+- **Discord Bot Options Responsiveness**
+  - Bot options load a bounded tail of the existing log file in the background and display at most 1,000 lines, with additional limits for unusually large messages.
+  - Historical logs and live messages are displayed in small batches. Disk writes use one bounded background queue while retaining the existing timestamp format, admission limit and log rotation policy.
+  - Opening options only restores the saved configuration; it no longer saves settings or starts/stops the bot. Explicit activation and deactivation remain available.
+  - Closing the window cancels pending history display and ignores late completions. Missing or locked logs do not block access to the settings.
+  - The existing unopened options window is reused. Bot commands, authorized-user checks, saved tokens, user/channel IDs and Premium permissions are unchanged.
 
 ## Version 3.8.2.4 FINAL-RELEASE NOTE
+- **Unlisted fix from previous release**
 - **CRITICAL FIX: Application windows multiplying and very high memory usage after automatic logout / re-login**
   - **Problem reported by users:**
     - After an automatic logout (session re-login prompt), the application progressively opened more and more windows
