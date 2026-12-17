@@ -1,3 +1,14 @@
+## Version 3.8.2.7 FINAL-RELEASE NOTE
+- **Intentional RCON Shutdown**
+  - Confirmed DoExit commands targeting the profile's configured RCON endpoint now disable crash monitoring before sending and confirm the original process has exited. An intentional console stop no longer triggers automatic crash recovery; other endpoints keep their own lifecycle.
+  - A missing DoExit response is checked against the original process without replaying the command or adding a forced kill. An unconfirmed exit retains the PID and leaves manual recovery available.
+- **Crash Recovery Status**
+  - Fixed tabs remaining orange after a successful crash recovery. The detected startup-complete message clears restart indicators before updating the tab; restart completion and failure also refresh its status.
+  - Early recovery after direct ARK or AsaApiLoader startup failure, and recovery from CheckProcess, now refresh and release their restart indicator on completion, failure or abort. Existing retry conditions and delays are retained.
+  - Startup completion found by the timeout verification clears both restart indicators through the same status update as normal log detection. A ready server is not restarted by this fallback.
+  - Confirmed shutdown, process termination and cancelled or invalid startup clear stale restart indicators. Resuming a server also clears them after the existing PID, start-time and session validation.
+  - These status fixes preserve Premium controls, crash-restart eligibility, zombie detection settings and the existing forced-stop policy.
+
 ## Version 3.8.2.6 FINAL-RELEASE NOTE
 - **New Maps**
   - Added built-in support for Genesis Part 1 (`Genesis_WP`) and Dragontopia (`Dragontopia_WP`).
