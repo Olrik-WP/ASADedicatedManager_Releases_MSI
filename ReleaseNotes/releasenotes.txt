@@ -1,3 +1,30 @@
+## Version 3.8.2.8 FINAL-RELEASE NOTE
+- **Critical Backups FIX**
+  - Fixed backups being incorrectly rejected on busy servers when ARK updated files that had already been copied for the backup.
+  - Temporary file-access problems are retried. If a new backup fails, your existing backups are kept.
+  - Your backup schedules, player warnings and shutdown settings are preserved.
+- **Mod Update Checks - Premium**
+  - See whether your server mods are up to date, need an update or need a restart. Missing mods and unavailable checks are shown separately.
+  - One Check mod versions button now checks versions and refreshes Last Updated dates. It replaces Update Mod Dates.
+  - Optional periodic checks default to 60 minutes. Choose 60, 120 or 240 minutes. Enable them for the current session; they stay off when you reopen a profile.
+  - Profiles using the same mods share recent check results to reduce repeated requests.
+- **Manual Restarts for Mod Updates**
+  - Restart a server when a mod update is confirmed, using the usual confirmation, backup, player warnings and cancellation options.
+  - Customize the warning for each profile. The default is: Server restarting in {time}. Reason: Mod Update.
+  - Use {time} for the countdown and {server} for the profile name. Your existing ServerChat or Advanced Messages option is respected.
+  - Mod checks do not restart servers automatically.
+  - Future versions will add optional automatic restarts for confirmed mod updates.
+- **Clearer Controls**
+  - Last Updated now displays the full date and time.
+  - The mod restart button explains why a restart cannot proceed, such as no confirmed update, a stopped server or another operation in progress.
+  - Send RCON message is now called Send player message. Use the RCON tab for full commands.
+  - Prevented an occasional extra zero-minute restart warning.
+- **Safer Mod Management**
+  - Existing profiles, manually added mods and saved games are preserved. Opening a profile keeps its existing mod identifiers.
+  - Removing a mod distinguishes removing it from the profile from deleting its installed files. File changes require a stopped server.
+  - Downloads check the Windows Server file before installation and keep the interface responsive during extraction.
+  - Existing Premium access and SteamCMD/Private CDN update options are preserved.
+
 ## Version 3.8.2.7 FINAL-RELEASE NOTE
 - **Intentional RCON Shutdown**
   - Confirmed DoExit commands targeting the profile's configured RCON endpoint now disable crash monitoring before sending and confirm the original process has exited. An intentional console stop no longer triggers automatic crash recovery; other endpoints keep their own lifecycle.
