@@ -1,3 +1,15 @@
+## Version 3.8.2.9 FINAL-RELEASE NOTE
+- **Backups on Running Servers**
+  - Improved backups when ARK replaces save files while a backup is being created.
+  - Temporary file locks and writes now have more time to finish before a capture is retried.
+  - New ZIP archives are still checked before they are kept. Failed attempts preserve your existing backups.
+- **More Reliable Stops and Restarts**
+  - Manual restarts now create their usual backup once, instead of requesting a second backup during shutdown.
+  - Extra backup requests no longer build up behind a backup already in progress. Waiting for an existing backup before shutdown now has a time limit.
+  - Backup failures show the actual cause and affected file or folder, instead of only a generic failure message.
+  - Fixed Save the game remaining disabled after a failed or cancelled restart. Existing log monitoring is kept until shutdown is confirmed.
+  - If Full backup before stop is enabled, a failed required backup still prevents shutdown. Your backup schedules, player warnings and forced-stop settings are preserved.
+
 ## Version 3.8.2.8 FINAL-RELEASE NOTE
 - **Critical Backups FIX**
   - Fixed backups being incorrectly rejected on busy servers when ARK updated files that had already been copied for the backup.
